@@ -5,7 +5,7 @@
 
 //定义http响应的一些状态信息
 const char* ok_200_title = "OK";
-const char* error_400_tile = "Bad Request";
+const char* error_400_title = "Bad Request";
 const char* error_400_form = "Your request has bad syntax or is inherently impossible to staisfy.\n";
 const char* error_403_title = "Forbidden";
 const char* error_403_form = "You do not have permission to get file form this server.\n";
@@ -31,6 +31,7 @@ void http_conn::initmysql_result(connection_pool* connPool)
 
     //从表中检索完整的结果集
     MYSQL_RES* result = mysql_store_result(mysql);
+    if (!result) return;
 
     //返回结果集中的列数
     int num_fields = mysql_num_fields(result);
@@ -45,6 +46,7 @@ void http_conn::initmysql_result(connection_pool* connPool)
         std::string tmp2(row[1]);
         users[tmp1] = tmp2;
     }
+    mysql_free_result(result);
 }
 
 //对文件描述符设置非阻塞
@@ -63,7 +65,7 @@ void addfd(int epollfd, int fd, bool one_shot, int TRIGMode)
     event.data.fd = fd;
 
     if(1 == TRIGMode)
-        event.events = EPOLLIN | EPOLLOUT | EPOLLRDHUP;
+        event.events = EPOLLIN | EPOLLET | EPOLLRDHUP;
     else
         event.events = EPOLLIN | EPOLLRDHUP;
 
@@ -116,7 +118,7 @@ void http_conn::init(int sockfd, const sockaddr_in& addr, char* root, int TRIGMo
     m_sockfd = sockfd;
     m_address = addr;
 
-    addfd(m_epollfd, sockfd, true, m_TRIGMode);
+    addfd(m_epollfd, sockfd, true, TRIGMode);
     ++m_user_count;
 
     //当浏览器出现连接重置时，可能是网站根目录出错或http响应格式出错或者访问的文件中内容完全为空
@@ -351,7 +353,7 @@ http_conn::HTTP_CODE http_conn::parse_request_line(char* text)
     
     // 11. 特殊处理：当URL为根路径"/"时
     if(strlen(m_url) == 1)  // 只有"/"
-        strcat(m_url, "judge.html");  // 默认显示judge.html页面
+        m_url = (char*)"/judge.html";  // 默认显示judge.html页面
     
     // 12. 改变主状态机的状态，准备解析请求头
     m_check_state = CHECK_STATE_HEADER;
@@ -557,12 +559,11 @@ http_conn::HTTP_CODE http_conn::do_request()
             strcat(sql_insert, password);
             strcat(sql_insert, "')");
 
+            m_lock.lock();  // 加锁保护共享资源
             if(users.find(name) == users.end())
             {
-                m_lock.lock();  // 加锁保护共享资源
                 int res = mysql_query(mysql, sql_insert);  // 执行SQL
                 users.insert(std::pair<std::string, std::string>(name, password));  // 更新内存缓存
-                m_lock.unlock();
 
                 if(!res)  // SQL执行成功
                     stpcpy(m_url, "/log.html");  // 重定向到登录页面
@@ -573,6 +574,7 @@ http_conn::HTTP_CODE http_conn::do_request()
             {
                 strcpy(m_url, "/registerError.html");  // 用户名已存在
             }
+            m_lock.unlock();
         }
         else if(*(p + 1) == '2')  //如果是登录，直接判断
         {
@@ -823,6 +825,13 @@ bool http_conn::process_write(HTTP_CODE ret)
         break;
     
     case BAD_REQUEST:
+        add_status_line(400, error_400_title);
+        add_headers(strlen(error_400_form));
+        if(!add_content(error_400_form))
+            return false;
+        break;
+
+    case NO_RESOURCE:
         add_status_line(404, error_404_title);
         add_headers(strlen(error_404_form));
         if(!add_content(error_404_form))

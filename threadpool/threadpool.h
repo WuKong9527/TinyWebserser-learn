@@ -124,6 +124,30 @@ void *threadpool<T>::worker(void *arg)
  * 2.工作线程负责同步的读写操作              2.工作线程只处理业务逻辑（请求解析+响应构建）
  * 3.一个请求需要两次线程池调度（读+写）      3.一个请求只需要一次线程池调度
  */
+/* Reactor模式流程：
+时间线：
+t1: 主线程: epoll检测到客户端A的socket可读
+t2: 主线程: 将A的请求对象放入队列，设置m_state=0
+t3: 主线程: m_queuestat.post() 通知线程
+t4: 线程X: 从队列取出A请求
+t5: 线程X: 调用request->read_once() 读取HTTP请求
+t6: 线程X: 获取数据库连接，执行SQL查询
+t7: 线程X: 生成HTML响应，设置m_state=1
+t8: 线程X: 将请求对象重新放回队列（状态已变）
+t9: 主线程: epoll检测到socket可写
+t10:主线程: 再次将请求放入队列（m_state=1）
+t11:线程Y: 取出请求，调用request->write()发送响应*/
+/* Proactor模式流程：
+时间线：
+t1: 主线程: epoll检测到客户端A的socket可读
+t2: 主线程: 调用read()读取完整HTTP请求数据
+t3: 主线程: 将请求对象（含数据）放入队列
+t4: 主线程: m_queuestat.post() 通知线程
+t5: 线程X: 取出请求，数据已准备好
+t6: 线程X: 获取数据库连接，执行SQL查询
+t7: 线程X: 生成HTML响应，放回响应缓冲区
+t8: 主线程: 检测到响应就绪，调用write()发送*/
+
 // 这是一个线程池工作线程的核心运行函数，实现了Reactor模式和Proactor模式两种事件处理模型
 template <typename T>
 void threadpool<T>::run()
@@ -157,14 +181,14 @@ void threadpool<T>::run()
             {
                 if(request->read_once())  // 尝试读取数据
                 {
-                    request->improv = 1;  // 标记处理成功
+                    request->improv = 1;  // 标记请求已被处理（无论成功失败）
                     connectionRAII mysqlcon(&request->mysql, m_connPool);  // 获取数据库连接
                     request->process();   // 处理请求（解析+构建响应）
                 }
                 else              // 读取失败
                 {
-                    request->improv = 1;
-                    request->timer_flag = 1;  // 标记计时器标志（可能超时）
+                    request->improv = 1;      // 标记请求已被处理（无论成功失败）
+                    request->timer_flag = 1;  // 标记需要定时器处理（超时/关闭连接）
                 }
             }
             else                  // m_state == 1表示需要写入数据
@@ -175,11 +199,11 @@ void threadpool<T>::run()
                 }
                 else              // 写入失败
                 {
-                    request->improv = 1;
-                    request->timer_flag = 1;
+                    request->improv = 1;       // 标记请求已被处理（无论成功失败）
+                    request->timer_flag = 1;   // 标记需要定时器处理（超时/关闭连接）
                 }
             }
-        }
+        }   // Reactor模式下线程处理完一个阶段要重新放回队列，一阶段读取+处理请求和二阶段发送响应可能由不同线程处理
         else              // Proactor模式（默认）：异步IO，主线程完成读写，线程只处理业务
         {
             connectionRAII mysqlcon(&request->mysql, m_connPool);  // 获取数据库连接
