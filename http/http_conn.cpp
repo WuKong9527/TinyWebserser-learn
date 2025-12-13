@@ -89,12 +89,12 @@ void modfd(int epollfd, int fd, int ev, int TRIGMode)
     epoll_event event;
     event.data.fd = fd;
 
+    event.events = ev | EPOLLONESHOT | EPOLLRDHUP;
+
     if(1 == TRIGMode)
-        event.events = ev | EPOLLET | EPOLLONESHOT | EPOLLRDHUP;
-    else
-        event.events = ev | EPOLLONESHOT | EPOLLRDHUP;
+        event.events |= EPOLLET;
     
-    epoll_ctl(epollfd, EPOLL_CTL_ADD, fd, &event);
+    epoll_ctl(epollfd, EPOLL_CTL_MOD, fd, &event);
 }
 
 int http_conn::m_user_count = 0;
@@ -159,6 +159,50 @@ void http_conn::init()
     memset(m_write_buf, '\0', WRITE_BUFFER_SIZE);
     memset(m_real_file, '\0', FILENAME_LEN);
 }
+
+// ---------- http_conn 原子标志与通知接口实现 ----------
+void http_conn::set_improv()
+{
+    improv.store(1, std::memory_order_release);
+}
+
+void http_conn::reset_improv()
+{
+    improv.store(0, std::memory_order_release);
+}
+
+int http_conn::get_improv() const
+{
+    return improv.load(std::memory_order_acquire);
+}
+
+void http_conn::set_timer_flag()
+{
+    timer_flag.store(1, std::memory_order_release);
+}
+
+void http_conn::reset_timer_flag()
+{
+    timer_flag.store(0, std::memory_order_release);
+}
+
+int http_conn::get_timer_flag() const
+{
+    return timer_flag.load(std::memory_order_acquire);
+}
+
+void http_conn::notify_write()
+{
+    // 将该 socket 的 epoll 事件改为 EPOLLOUT，工作线程在处理完应答后调用
+    modfd(m_epollfd, m_sockfd, EPOLLOUT, m_TRIGMode);
+}
+
+void http_conn::notify_read()
+{
+    // 将该 socket 的 epoll 事件改为 EPOLLIN，工作线程在写完成或需要主线程重置时调用
+    modfd(m_epollfd, m_sockfd, EPOLLIN, m_TRIGMode);
+}
+// ---------- end http_conn 接口实现 ----------
 
 //从状态机，用于分析出一行内容
 //返回值为行的读取状态，有LINE_OK,LINE_BAD,LINE_OPEN

@@ -20,6 +20,7 @@
 #include <sys/wait.h>
 #include <sys/uio.h>
 #include <map>
+#include <atomic>
 
 #include "../lock/locker.h"
 #include "../CGImysql/sql_connection_pool.h"
@@ -39,8 +40,8 @@ public:
     MYSQL* mysql;
     
     int m_state;    //读为0, 写为1
-    int timer_flag;
-    int improv;
+    std::atomic<int> timer_flag;     // 线程间安全标志（0/1）
+    std::atomic<int> improv;         // 工作完成标志（0/1）
 
     enum METHOD
     {
@@ -92,6 +93,18 @@ public:
         return &m_address;
     }
     void initmysql_result(connection_pool* connPool);
+
+    // 原子标志的访问/通知接口（供线程池/主线程使用）
+    void set_improv();           // 将improv设为1（工作线程在完成后调用）
+    void reset_improv();         // 将improv设为1（初始化/重用链接时调用）
+    int get_improv() const;      // 读取improv（主线程可检查）
+    void set_timer_flag();       // 将timer_flag设为1（工作线程在失败时调用）
+    void reset_timer_flag();     // 将timer_flag设为0
+    int get_timer_flag() const;  // 读取timer_flag
+
+    // 通知epoll的简便接口（工作线程调用，触发主线程上的epoll事件）
+    void notify_write();         // 把该fd的事件改为EPOLLOUT（通知主线程可写）
+    void notify_read();          // 把该fd的事件改为EPOLLIN（通知主线程可读）
     
 private:
     int m_sockfd;

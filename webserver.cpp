@@ -6,12 +6,25 @@ WebServer::WebServer()
     users = new http_conn[MAX_FD];
 
     //root文件夹路径
-    char server_path[200];
-    getcwd(server_path, 200);
-    char root[6] = "/root";
-    m_root = (char*)malloc(strlen(server_path) + strlen(root) + 1);
-    strcpy(m_root, server_path);
-    strcat(m_root, root);
+    // char server_path[200];
+    // getcwd(server_path, 200);
+    // char root[6] = "/root";
+    // m_root = (char*)malloc(strlen(server_path) + strlen(root) + 1);
+    // strcpy(m_root, server_path);
+    // strcat(m_root, root);
+    char server_path[500];
+    if (!getcwd(server_path, sizeof(server_path))) 
+    {
+        perror("getcwd failed");
+        server_path[0] = '\0';
+    }
+    const char *root_append = "/root";
+    m_root = (char*)malloc(strlen(server_path) + strlen(root_append) + 1);
+    if (m_root) 
+    {
+        strcpy(m_root, server_path);
+        strcat(m_root, root_append);
+    }
 
     //定时器
     users_timer = new client_data[MAX_FD];
@@ -19,13 +32,19 @@ WebServer::WebServer()
 
 WebServer::~WebServer()
 {
-    close(m_epollfd);
-    close(m_listenfd);
-    close(m_pipefd[1]);
-    close(m_pipefd[0]);
+    // 先停止/销毁线程池（如果存在），确保工作线程退出
+    if (m_pool) { delete m_pool; m_pool = nullptr; }
+
+    // 清理 epoll 与监听 fd
+    if (m_epollfd > 0) close(m_epollfd);
+    if (m_listenfd > 0) close(m_listenfd);
+    if (m_pipefd[1] > 0) close(m_pipefd[1]);
+    if (m_pipefd[0] > 0) close(m_pipefd[0]);
+
     delete[] users;
     delete[] users_timer;
-    delete m_pool;
+
+    if (m_root) { free(m_root); m_root = nullptr; }
 }
 
 void WebServer::init(int port, std::string user, std::string passWord, std::string databaseName, 
@@ -229,6 +248,13 @@ void WebServer::eventListen()
 
 void WebServer::timer(int connfd, struct sockaddr_in client_address)
 {
+    if (connfd < 0 || connfd >= MAX_FD) 
+    {
+        LOG_ERROR("invalid connfd %d", connfd);
+        close(connfd);
+        return;
+    }
+
     //初始化HTTP连接对象
     users[connfd].init(connfd, client_address, m_root, m_CONNTrigmode, m_close_log, m_user, m_passWord, m_databaseName);
     /* 文件描述符作为数组索引
@@ -239,11 +265,18 @@ void WebServer::timer(int connfd, struct sockaddr_in client_address)
     */
 
     //初始化client_data数据
-    //创建定时器，设置回调函数和超时时间，绑定用户数据，将定时器添加到链表中
+    //创建定时器，设置回调函数和超时时间，绑定用户数据，将定时器添加到时间轮中
 
     // 1. 初始化客户端数据
     users_timer[connfd].address = client_address;
     users_timer[connfd].sockfd = connfd;
+
+    // 若已有旧定时器，先删除（避免内存泄漏与悬空指针）
+    if (users_timer[connfd].timer) 
+    {
+        utils.m_timer_lst->del_timer(users_timer[connfd].timer);
+        users_timer[connfd].timer = nullptr;
+    }
 
     // 2. 创建定时器
     util_timer* timer = new util_timer;  // 创建定时器对象
@@ -256,7 +289,7 @@ void WebServer::timer(int connfd, struct sockaddr_in client_address)
 
     // 4. 将定时器加入链表
     users_timer[connfd].timer = timer;   // 双向绑定
-    utils.m_timer_lst.add_timer(timer);  // 加入定时器链表
+    utils.m_timer_lst->add_timer(timer);  // 加入时间轮
 }
 
 //若有数据传输，则将定时器往后延迟3个单位
@@ -265,7 +298,7 @@ void WebServer::adjust_timer(util_timer* timer)  //当连接有数据传输时�
 {
     time_t cur = time(NULL);
     timer->expire = cur + 3 * TIMESLOT;      // 重置为15秒后
-    utils.m_timer_lst.adjust_timer(timer);   // 调整链表位置
+    utils.m_timer_lst->adjust_timer(timer);   // 调整链表位置
 
     LOG_INFO("%s", "adjust timer once");
 }
@@ -273,12 +306,24 @@ void WebServer::adjust_timer(util_timer* timer)  //当连接有数据传输时�
 //处理超时连接
 void WebServer::deal_timer(util_timer* timer, int sockfd)
 {
-    timer->cb_func(&users_timer[sockfd]);    // 执行回调（关闭连接）
-    if(timer)
-    {
-        utils.m_timer_lst.del_timer(timer);  // 从链表删除
-    }
+    if (!timer) return;
 
+    // 保存回调与 user_data（避免在 del_timer 之后访问被删除的 timer）
+    auto cb = timer->cb_func;
+    client_data* ud = timer->user_data;
+
+    // 先从链表中删除定时器（会 delete timer 并把 ud->timer 置 nullptr）
+    utils.m_timer_lst->del_timer(timer);
+
+    // 保守地把 users_timer[sockfd].timer 置空（del_timer 已做，但确保一致）
+    if(sockfd >= 0 && sockfd < MAX_FD)
+        users_timer[sockfd].timer = nullptr;
+
+    // 再执行回调（回调现在只能使用 ud，不要访问 timer）
+    if(cb)
+        cb(ud);
+    
+    // 由回调负责关闭 socket / 清理用户数据（通常）
     LOG_INFO("close fd %d", users_timer[sockfd].sockfd);
 }
 
@@ -312,8 +357,22 @@ bool WebServer::dealclientdata()
             int connfd = accept(m_listenfd, (struct sockaddr*)&client_address, &client_addrlength);
             if(connfd < 0)
             {
+                if (errno == EAGAIN || errno == EWOULDBLOCK)
+                {
+                    break;       // 所有新连接处理完了，正常退出循环
+                }
+                if (errno == EINTR)
+                {
+                    continue;    // 被信号打断，继续尝试
+                }
                 LOG_ERROR("%s:errno is:%d", "accept error", errno);
-                break;
+                break;           // 其他错误记录日志然后退出循环
+            }
+            if (connfd >= MAX_FD)
+            {
+                LOG_ERROR("connfd >= MAX_FD (%d), closing", connfd);
+                close(connfd);
+                continue;
             }
             if(http_conn::m_user_count >= MAX_FD)  //连接数限制检查
             {
@@ -348,8 +407,16 @@ bool WebServer::dealwithsignal(bool& timeout, bool& stop_server)
     int sig;
     char signals[1024];    //一次读取最多1024个信号（避免信号堆积）
     ret = recv(m_pipefd[0], signals, sizeof(signals), 0);
-    if(ret == -1 || ret == 0)
+    if(ret <= 0)
     {
+        if (ret == 0) 
+        {
+            // 对端关闭管道，应该考虑终止服务
+            LOG_ERROR("pipe closed");
+            return false;
+        }
+        if (errno == EINTR || errno == EAGAIN) return true; 
+        LOG_ERROR("recv from pipe failed: %s", strerror(errno));
         return false;
     }
     else
@@ -379,7 +446,7 @@ void WebServer::dealwithread(int sockfd)
 {
     util_timer* timer = users_timer[sockfd].timer;
 
-    if(1 == m_actormodel)    //Reactor模式读处理
+    if(1 == m_actormodel)    //Reactor模式读处理：把任务交给线程池后立即返回
     {
         if(timer)
         {
@@ -389,21 +456,26 @@ void WebServer::dealwithread(int sockfd)
         // 将读任务放入线程池队列
         m_pool->append(users + sockfd, 0);    // 0表示读操作
 
-        while (true)    // 等待工作线程处理完成
-        {
-            if(1 == users[sockfd].improv)       // 工作线程完成处理
-            {
-                if(1 == users[sockfd].timer_flag)    
-                {
-                    deal_timer(timer, sockfd);       // 处理失败
-                    users[sockfd].timer_flag = 0;
-                }
-                users[sockfd].improv = 0;
-                break;
-            }   
-        }
+        // 不再 busy-wait 等待工作线程完成。工作线程会在完成后通过
+        // request->notify_write() 或 request->notify_read() 来触发 epoll，
+        // 主线程在收到对应事件时再进行后续处理（包括定时器检查/关闭）。
+        return;
+
+        // while (true)    // 等待工作线程处理完成，忙等待(busy-wait)，浪费CPU
+        // {
+        //     if(1 == users[sockfd].improv)       // 工作线程完成处理
+        //     {
+        //         if(1 == users[sockfd].timer_flag)    
+        //         {
+        //             deal_timer(timer, sockfd);       // 处理失败
+        //             users[sockfd].timer_flag = 0;
+        //         }
+        //         users[sockfd].improv = 0;
+        //         break;
+        //     }   
+        // }
     }
-    else    //Proactor模式读处理
+    else    //Proactor模式读处理：主线程先完成读取，再把请求交给线程池
     {
         if(users[sockfd].read_once())    // 主线程直接读取数据
         {
@@ -436,21 +508,25 @@ void WebServer::dealwithwrite(int sockfd)
             adjust_timer(timer);    // 刷新定时器
         }
 
-        m_pool->append(users + sockfd, 1);    // 将写任务放入队列
+        m_pool->append(users + sockfd, 1);    // 将写任务放入队列（1 表示写操作）
 
-        while (true)                // 等待工作线程完成写入
-        {
-            if(1 == users[sockfd].improv)
-            {
-                if(1 == users[sockfd].timer_flag)
-                {
-                    deal_timer(timer, sockfd);
-                    users[sockfd].timer_flag = 0;
-                }
-                users[sockfd].improv = 0;
-                break;
-            }   
-        }
+        // 不再 busy-wait 等待工作线程完成。工作线程在完成后会通过
+        // notify_read() 把事件改回 EPOLLIN（或关闭连接），主线程会在 epoll 中后续看到事件并处理。
+        return;
+
+        // while (true)                // 等待工作线程完成写入，忙等待(busy-wait)，浪费CPU
+        // {
+        //     if(1 == users[sockfd].improv)
+        //     {
+        //         if(1 == users[sockfd].timer_flag)
+        //         {
+        //             deal_timer(timer, sockfd);
+        //             users[sockfd].timer_flag = 0;
+        //         }
+        //         users[sockfd].improv = 0;
+        //         break;
+        //     }   
+        // }
     }
     else    //Proactor模式写处理
     {
@@ -483,55 +559,66 @@ t7: 工作线程：write() → 设置improv=1                t7: 刷新定时器
 t8: 主线程：检测到improv=1，请求完成
 */
 
+/*
+事件驱动的服务器模型
+┌─────────────────────────────────────┐
+│         eventLoop() 主循环           │
+├─────────────────────────────────────┤
+│ 1. epoll_wait() 等待事件             │
+│ 2. 遍历所有触发的事件                 │
+│ 3. 根据事件类型分发处理               │
+│ 4. 处理定时器超时                    │
+└─────────────────────────────────────┘
+*/
 void WebServer::eventLoop()
 {
     bool timeout = false;
     bool stop_server = false;
 
-    while (!stop_server)
+    while (!stop_server)    // 循环直到收到停止信号
     {
-        int number = epoll_wait(m_epollfd, events, MAX_EVENT_NUMBER, -1);
+        int number = epoll_wait(m_epollfd, events, MAX_EVENT_NUMBER, -1);  // 等待事件
         if(number < 0 && errno != EINTR)
         {
             LOG_ERROR("%s", "epoll failure");
             break;
         }
 
-        for(int i = 0; i < number; ++i)
+        for(int i = 0; i < number; ++i)    // 处理所有事件
         {
             int sockfd = events[i].data.fd;
 
             //处理新到的客户连接
-            if(sockfd == m_listenfd)
+            if(sockfd == m_listenfd)  //新连接处理（监听socket）
             {
                 bool flag = dealclientdata();
                 if(!flag)
                     continue;
             }
-            else if(events[i].events & (EPOLLRDHUP | EPOLLHUP | EPOLLERR))
-            {
+            else if(events[i].events & (EPOLLRDHUP | EPOLLHUP | EPOLLERR))  //异常事件处理
+            {   //EPOLLRDHUP:对端关闭连接(TCP half-close),EPOLLHUP:连接挂起(对端完全关闭),EPOLLERR:错误发生
                 //服务器端关闭连接，移除对应的定时器
                 util_timer* timer = users_timer[sockfd].timer;
                 deal_timer(timer, sockfd);
             }
-            else if((sockfd == m_pipefd[0]) && events[i].events & EPOLLIN)  //处理信号
+            else if((sockfd == m_pipefd[0]) && events[i].events & EPOLLIN)  //信号事件处理(管道)
             {
                 bool flag = dealwithsignal(timeout, stop_server);
                 if(!flag)
-                    LOG_ERROR("%s", "dealclientdata failure");
+                    LOG_ERROR("%s", "dealwithsignal failure");
             }
-            else if(events[i].events & EPOLLIN)
+            else if(events[i].events & EPOLLIN)  //读事件处理
             {
                 dealwithread(sockfd);
             }
-            else if(events[i].events & EPOLLOUT)
+            else if(events[i].events & EPOLLOUT)  //写事件处理
             {
                 dealwithwrite(sockfd);
             }
         }
-        if(timeout)
+        if(timeout)    // 在所有事件处理完后检查并处理定时器，不在事件循环中间打断
         {
-            utils.timer_handler();
+            utils.timer_handler();    // 检查并清理超时连接
             LOG_INFO("%s", "timer tick");
             timeout = false;
         }
