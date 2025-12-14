@@ -426,10 +426,7 @@ void sort_timer_lst::tick()
                 unlink_timer_from_slot(m_slots[idx], p);
                 if (p->user_data) p->user_data->timer = nullptr;
 
-                timer_cb_func cb = p->cb_func;
-                client_data* ud = p->user_data;
-
-                to_call.emplace_back(cb, ud);
+                to_call.emplace_back(p->cb_func, p->user_data);
 
                 delete p;
             }

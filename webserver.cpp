@@ -324,7 +324,7 @@ void WebServer::deal_timer(util_timer* timer, int sockfd)
         cb(ud);
     
     // 由回调负责关闭 socket / 清理用户数据（通常）
-    LOG_INFO("close fd %d", users_timer[sockfd].sockfd);
+    // LOG_DEBUG("close connection, fd=%d", sockfd);
 }
 
 
@@ -348,6 +348,7 @@ bool WebServer::dealclientdata()
             LOG_ERROR("%s", "Internal server busy");
             return false;
         }
+        // LOG_DEBUG("new connection accepted, fd=%d", connfd);
         timer(connfd, client_address);  // 创建定时器
     }
     else           // ET模式
@@ -381,6 +382,7 @@ bool WebServer::dealclientdata()
                 LOG_ERROR("%s", "Internal server busy");
                 break;
             }
+            // LOG_DEBUG("new connection accepted, fd=%d", connfd);
             timer(connfd, client_address);
         }
         return false;
@@ -572,6 +574,16 @@ t8: 主线程：检测到improv=1，请求完成
 */
 void WebServer::eventLoop()
 {
+    LOG_INFO("========== WebServer Init ==========");
+    LOG_INFO("Port              : %d", m_port);
+    LOG_INFO("Actor model       : %s", m_actormodel ? "Reactor" : "Proactor");
+    LOG_INFO("Trigger mode      : %d", m_TRIGMode);
+    LOG_INFO("Thread pool size  : %d", m_thread_num);
+    LOG_INFO("SQL pool size     : %d", m_sql_num);
+    LOG_INFO("Log mode          : %s", m_log_write ? "Async" : "Sync");
+    LOG_INFO("Close log         : %s", m_close_log ? "Yes" : "No");
+    LOG_INFO("====================================");
+
     bool timeout = false;
     bool stop_server = false;
 
