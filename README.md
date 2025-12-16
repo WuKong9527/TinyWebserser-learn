@@ -1,0 +1,1 @@
+The project runs well in debug mode with QPS reaching 10000+, but the alarm + multithreading is unstable in release mode. I know how to completely solve this problem with timerfd, but this demo itself is not worth further refactoring
