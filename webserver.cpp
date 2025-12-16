@@ -226,13 +226,17 @@ void WebServer::eventListen()
     信号 → 写入管道 → epoll监控管道 → 统一处理
     */
     assert(ret >= 0);
-    utils.setnonblocking(m_pipefd[1]);  //设置管道写端为非阻塞写入(信号处理函数中不能阻塞，send()必须立即返回)
+    // utils.setnonblocking(m_pipefd[1]);  //设置管道写端为非阻塞写入(信号处理函数中不能阻塞，send()必须立即返回)
     utils.addfd(m_epollfd, m_pipefd[0], false, 0);  //将管道读端socket加入epoll(写端不需要epoll监听，因为不会主动读取)
 
     //设置信号处理
     utils.addsig(SIGPIPE, SIG_IGN);  // 忽略管道破裂信号，SIGPIPE：当向已关闭的socket写数据时触发
-    utils.addsig(SIGALRM, utils.sig_handler, false);  // 定时器信号
+    utils.addsig(SIGALRM, utils.sig_handler, true);  // 定时器信号
     utils.addsig(SIGTERM, utils.sig_handler, false);  // 终止信号
+
+    //工具类,信号和描述符基础操作
+    Utils::u_pipefd = m_pipefd;    //供信号处理函数使用，访问管道和epoll
+    Utils::u_epollfd = m_epollfd;
 
     //启动定时器，周期性触发，用于检查所有连接的存活状态
     alarm(TIMESLOT);    // 5秒后发送SIGALRM信号
@@ -240,10 +244,6 @@ void WebServer::eventListen()
     alarm(5) → 5秒后 → 内核发送SIGALRM → 信号处理函数 → 写入管道
          → epoll检测到管道可读 → 处理超时逻辑 → 再次alarm(5)
     */
-
-    //工具类,信号和描述符基础操作
-    Utils::u_pipefd = m_pipefd;    //供信号处理函数使用，访问管道和epoll
-    Utils::u_epollfd = m_epollfd;
 }
 
 void WebServer::timer(int connfd, struct sockaddr_in client_address)
@@ -458,24 +458,19 @@ void WebServer::dealwithread(int sockfd)
         // 将读任务放入线程池队列
         m_pool->append(users + sockfd, 0);    // 0表示读操作
 
-        // 不再 busy-wait 等待工作线程完成。工作线程会在完成后通过
-        // request->notify_write() 或 request->notify_read() 来触发 epoll，
-        // 主线程在收到对应事件时再进行后续处理（包括定时器检查/关闭）。
-        return;
-
-        // while (true)    // 等待工作线程处理完成，忙等待(busy-wait)，浪费CPU
-        // {
-        //     if(1 == users[sockfd].improv)       // 工作线程完成处理
-        //     {
-        //         if(1 == users[sockfd].timer_flag)    
-        //         {
-        //             deal_timer(timer, sockfd);       // 处理失败
-        //             users[sockfd].timer_flag = 0;
-        //         }
-        //         users[sockfd].improv = 0;
-        //         break;
-        //     }   
-        // }
+        while (true)
+        {
+            if (1 == users[sockfd].improv)
+            {
+                if (1 == users[sockfd].timer_flag)
+                {
+                    deal_timer(timer, sockfd);
+                    users[sockfd].timer_flag = 0;
+                }
+                users[sockfd].improv = 0;
+                break;
+            }
+        }
     }
     else    //Proactor模式读处理：主线程先完成读取，再把请求交给线程池
     {
@@ -512,23 +507,19 @@ void WebServer::dealwithwrite(int sockfd)
 
         m_pool->append(users + sockfd, 1);    // 将写任务放入队列（1 表示写操作）
 
-        // 不再 busy-wait 等待工作线程完成。工作线程在完成后会通过
-        // notify_read() 把事件改回 EPOLLIN（或关闭连接），主线程会在 epoll 中后续看到事件并处理。
-        return;
-
-        // while (true)                // 等待工作线程完成写入，忙等待(busy-wait)，浪费CPU
-        // {
-        //     if(1 == users[sockfd].improv)
-        //     {
-        //         if(1 == users[sockfd].timer_flag)
-        //         {
-        //             deal_timer(timer, sockfd);
-        //             users[sockfd].timer_flag = 0;
-        //         }
-        //         users[sockfd].improv = 0;
-        //         break;
-        //     }   
-        // }
+        while (true)
+        {
+            if (1 == users[sockfd].improv)
+            {
+                if (1 == users[sockfd].timer_flag)
+                {
+                    deal_timer(timer, sockfd);
+                    users[sockfd].timer_flag = 0;
+                }
+                users[sockfd].improv = 0;
+                break;
+            }
+        }
     }
     else    //Proactor模式写处理
     {
@@ -590,8 +581,10 @@ void WebServer::eventLoop()
     while (!stop_server)    // 循环直到收到停止信号
     {
         int number = epoll_wait(m_epollfd, events, MAX_EVENT_NUMBER, -1);  // 等待事件
-        if(number < 0 && errno != EINTR)
+        if(number < 0)
         {
+            if (errno == EINTR)
+                continue;
             LOG_ERROR("%s", "epoll failure");
             break;
         }

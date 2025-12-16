@@ -89,10 +89,10 @@ void modfd(int epollfd, int fd, int ev, int TRIGMode)
     epoll_event event;
     event.data.fd = fd;
 
-    event.events = ev | EPOLLONESHOT | EPOLLRDHUP;
-
-    if(1 == TRIGMode)
-        event.events |= EPOLLET;
+    if (1 == TRIGMode)
+        event.events = ev | EPOLLET | EPOLLONESHOT | EPOLLRDHUP;
+    else
+        event.events = ev | EPOLLONESHOT | EPOLLRDHUP;
     
     epoll_ctl(epollfd, EPOLL_CTL_MOD, fd, &event);
 }
@@ -105,7 +105,7 @@ void http_conn::close_conn(bool real_close)
 {
     if(real_close && (m_sockfd != -1))
     {
-        printf("close %d\n", m_sockfd);
+        LOG_INFO("close connection, fd = %d\n", m_sockfd);
         removefd(m_epollfd, m_sockfd);
         m_sockfd = -1;
         --m_user_count;
@@ -145,6 +145,7 @@ void http_conn::init()
     m_method = GET;
     m_url = 0;
     m_version = 0;
+    m_content_length = 0;
     m_host = 0;
     m_start_line = 0;
     m_checked_idx = 0;
@@ -152,57 +153,13 @@ void http_conn::init()
     m_write_idx = 0;
     cgi = 0;
     m_state = 0;
-    timer_flag = 0;
     improv = 0;
+    timer_flag = 0;
 
     memset(m_read_buf, '\0', READ_BUFFER_SIZE);
     memset(m_write_buf, '\0', WRITE_BUFFER_SIZE);
     memset(m_real_file, '\0', FILENAME_LEN);
 }
-
-// ---------- http_conn 原子标志与通知接口实现 ----------
-void http_conn::set_improv()
-{
-    improv.store(1, std::memory_order_release);
-}
-
-void http_conn::reset_improv()
-{
-    improv.store(0, std::memory_order_release);
-}
-
-int http_conn::get_improv() const
-{
-    return improv.load(std::memory_order_acquire);
-}
-
-void http_conn::set_timer_flag()
-{
-    timer_flag.store(1, std::memory_order_release);
-}
-
-void http_conn::reset_timer_flag()
-{
-    timer_flag.store(0, std::memory_order_release);
-}
-
-int http_conn::get_timer_flag() const
-{
-    return timer_flag.load(std::memory_order_acquire);
-}
-
-void http_conn::notify_write()
-{
-    // 将该 socket 的 epoll 事件改为 EPOLLOUT，工作线程在处理完应答后调用
-    modfd(m_epollfd, m_sockfd, EPOLLOUT, m_TRIGMode);
-}
-
-void http_conn::notify_read()
-{
-    // 将该 socket 的 epoll 事件改为 EPOLLIN，工作线程在写完成或需要主线程重置时调用
-    modfd(m_epollfd, m_sockfd, EPOLLIN, m_TRIGMode);
-}
-// ---------- end http_conn 接口实现 ----------
 
 //从状态机，用于分析出一行内容
 //返回值为行的读取状态，有LINE_OK,LINE_BAD,LINE_OPEN
@@ -635,35 +592,40 @@ http_conn::HTTP_CODE http_conn::do_request()
     {
         char* m_url_real = (char*)malloc(sizeof(char) * 200);
         strcpy(m_url_real, "/register.html");
-        strncpy(m_real_file + len, m_url_real, strlen(m_url_real));
+        // strncpy(m_real_file + len, m_url_real, strlen(m_url_real));
+        snprintf(m_real_file + len, sizeof(m_real_file) - len, "%s", m_url_real);
         free(m_url_real);
     }
     else if(*(p + 1) == '1')  // 登录页面
     {
         char* m_url_real = (char*)malloc(sizeof(char) * 200);
         strcpy(m_url_real, "/log.html");
-        strncpy(m_real_file + len, m_url_real, strlen(m_url_real));
+        // strncpy(m_real_file + len, m_url_real, strlen(m_url_real));
+        snprintf(m_real_file + len, sizeof(m_real_file) - len, "%s", m_url_real);
         free(m_url_real);
     }
     else if(*(p + 1) == '5')  // 图片页面
     {
         char* m_url_real = (char*)malloc(sizeof(char) * 200);
         strcpy(m_url_real, "/picture.html");
-        strncpy(m_real_file + len, m_url_real, strlen(m_url_real));
+        // strncpy(m_real_file + len, m_url_real, strlen(m_url_real));
+        snprintf(m_real_file + len, sizeof(m_real_file) - len, "%s", m_url_real);
         free(m_url_real);
     }
     else if(*(p + 1) == '6')  // 视频页面
     {
         char* m_url_real = (char*)malloc(sizeof(char) * 200);
         strcpy(m_url_real, "/video.html");
-        strncpy(m_real_file + len, m_url_real, strlen(m_url_real));
+        // strncpy(m_real_file + len, m_url_real, strlen(m_url_real));
+        snprintf(m_real_file + len, sizeof(m_real_file) - len, "%s", m_url_real);
         free(m_url_real);
     }
     else if(*(p + 1) == '7')  // 粉丝页面
     {
         char* m_url_real = (char*)malloc(sizeof(char) * 200);
         strcpy(m_url_real, "/fans.html");
-        strncpy(m_real_file + len, m_url_real, strlen(m_url_real));
+        // strncpy(m_real_file + len, m_url_real, strlen(m_url_real));
+        snprintf(m_real_file + len, sizeof(m_real_file) - len, "%s", m_url_real);
         free(m_url_real);
     }  
     else  // 处理cgi == 1即登录&注册逻辑后的页面，包括registerError（注册失败）页面、logError（登录失败）页面、log（登录）页面、welcome（登录成功）页面
@@ -922,21 +884,23 @@ bool http_conn::process_write(HTTP_CODE ret)
     return true;
 }
 
-
 // HTTP服务器的主处理流程
 void http_conn::process()
 {
-    HTTP_CODE read_ret = process_read();  // 1. 解析HTTP请求
-    if(read_ret == NO_REQUEST)  // 2. 如果请求不完整，继续等待数据
+    HTTP_CODE read_ret = process_read();
+
+    if (read_ret == NO_REQUEST)
     {
+        // 请求未完整，等待下次读
         modfd(m_epollfd, m_sockfd, EPOLLIN, m_TRIGMode);
         return;
     }
-    // 3. 根据解析结果构建HTTP响应
-    bool write_ret = process_write(read_ret);  
-    if(!write_ret)   // 4. 如果构建失败，关闭连接
+
+    bool write_ok = process_write(read_ret);
+
+    if (!write_ok)
     {
         close_conn();
     }
-    modfd(m_epollfd, m_sockfd, EPOLLOUT, m_TRIGMode);  // 5. 注册可写事件，准备发送响应
+    modfd(m_epollfd, m_sockfd, EPOLLOUT, m_TRIGMode);
 }

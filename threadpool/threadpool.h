@@ -181,44 +181,33 @@ void threadpool<T>::run()
             {
                 if(request->read_once())  // if读取成功
                 {
+                    request->improv = 1;
                     connectionRAII mysqlcon(&request->mysql, m_connPool);  // 在处理前获取数据库连接（RAII）
                     request->process();   // 处理请求（解析+构建响应）
-
-                    // 标记完成并通知主线程（切换到可写事件，使主线程触发 EPOLLOUT）
-                    request->set_improv();
-                    request->notify_write();
                 }
-                else              // 读取失败：标记需要定时器清理并通知主线程处理关闭
+                else
                 {
-                    request->set_improv();
-                    request->set_timer_flag();
-                    // 通知主线程用 EPOLLIN/EPOLLOUT 任一触发它来清理（这里用 EPOLLIN）
-                    request->notify_read();
+                    request->improv = 1;
+                    request->timer_flag = 1;
                 }
             }
             else                  // m_state == 1表示写事件：线程负责把数据写回客户端
             {
-                if(request->write())    // if写成功
+                if (request->write())
                 {
-                    request->set_improv();
-                    // 写完之后通常返回监听读事件，或保持连接
-                    request->notify_read();  // 通知主线程继续监控读事件
+                    request->improv = 1;
                 }
-                else              // 写失败：标记需要定时器清理并通知主线程
+                else
                 {
-                    request->set_improv();
-                    request->set_timer_flag();
-                    request->notify_read();  // 通知主线程清理连接
+                    request->improv = 1;
+                    request->timer_flag = 1;
                 }
             }
-        }   // Reactor模式下线程处理完一个阶段要重新放回队列，一阶段读取+处理请求和二阶段发送响应可能由不同线程处理
+        }
         else              // Proactor模式：异步IO，主线程已经完成IO读写，线程只处理业务
         {
             connectionRAII mysqlcon(&request->mysql, m_connPool);  // 获取数据库连接
-            request->process();  // 直接处理（假设数据已准备好）
-            // Proactor：若需要，线程可直接设置完成标志，但主线程并不 busy-wait
-            request->set_improv();
-            // 让主线程再次看到该fd(通常已在epoll中)，若需要特定通知可调notify_write/read
+            request->process();  // 直接处理
         }
     }
 }

@@ -498,7 +498,8 @@ void Utils::sig_handler(int sig)
 {
     int save_errno = errno;
     int msg = sig;
-    send(u_pipefd[1], (char*)&msg, 1, 0);
+    ssize_t ret = write(u_pipefd[1], &msg, 1);  // ✅ async-signal-safe
+    (void)ret;  // 不做任何逻辑
     errno = save_errno;
 }
 

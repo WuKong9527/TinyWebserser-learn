@@ -1,0 +1,277 @@
+2025-12-15 20:54:05.967099 [info]: ========== WebServer Init ==========
+2025-12-15 20:54:05.967133 [info]: Port              : 9006
+2025-12-15 20:54:05.967137 [info]: Actor model       : Proactor
+2025-12-15 20:54:05.967138 [info]: Trigger mode      : 0
+2025-12-15 20:54:05.967139 [info]: Thread pool size  : 8
+2025-12-15 20:54:05.967140 [info]: SQL pool size     : 8
+2025-12-15 20:54:05.967141 [info]: Log mode          : Sync
+2025-12-15 20:54:05.967142 [info]: Close log         : No
+2025-12-15 20:54:05.967144 [info]: ====================================
+2025-12-15 20:54:10.967145 [info]: timer tick
+2025-12-15 20:54:15.967193 [info]: timer tick
+2025-12-15 20:54:21.927028 [info]: timer tick
+2025-12-15 20:54:26.035509 [debug]: LT read 712 bytes, total 712
+2025-12-15 20:54:26.035572 [info]: deal with the client(127.0.0.1)
+2025-12-15 20:54:26.035592 [info]: adjust timer once
+2025-12-15 20:54:26.035746 [info]: GET / HTTP/1.1
+2025-12-15 20:54:26.035768 [info]: Host: localhost:9006
+2025-12-15 20:54:26.035771 [info]: Connection: keep-alive
+2025-12-15 20:54:26.035773 [info]: sec-ch-ua: "Microsoft Edge";v="143", "Chromium";v="143", "Not A(Brand";v="24"
+2025-12-15 20:54:26.035775 [info]: oop!unknow header: sec-ch-ua: "Microsoft Edge";v="143", "Chromium";v="143", "Not A(Brand";v="24"
+2025-12-15 20:54:26.035776 [info]: sec-ch-ua-mobile: ?0
+2025-12-15 20:54:26.035777 [info]: oop!unknow header: sec-ch-ua-mobile: ?0
+2025-12-15 20:54:26.035778 [info]: sec-ch-ua-platform: "Windows"
+2025-12-15 20:54:26.035780 [info]: oop!unknow header: sec-ch-ua-platform: "Windows"
+2025-12-15 20:54:26.035781 [info]: Upgrade-Insecure-Requests: 1
+2025-12-15 20:54:26.035782 [info]: oop!unknow header: Upgrade-Insecure-Requests: 1
+2025-12-15 20:54:26.035783 [info]: User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0
+2025-12-15 20:54:26.035784 [info]: oop!unknow header: User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0
+2025-12-15 20:54:26.035786 [info]: Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7
+2025-12-15 20:54:26.035787 [info]: oop!unknow header: Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7
+2025-12-15 20:54:26.035788 [info]: Sec-Fetch-Site: none
+2025-12-15 20:54:26.035789 [info]: oop!unknow header: Sec-Fetch-Site: none
+2025-12-15 20:54:26.035790 [info]: Sec-Fetch-Mode: navigate
+2025-12-15 20:54:26.035791 [info]: oop!unknow header: Sec-Fetch-Mode: navigate
+2025-12-15 20:54:26.035792 [info]: Sec-Fetch-User: ?1
+2025-12-15 20:54:26.035793 [info]: oop!unknow header: Sec-Fetch-User: ?1
+2025-12-15 20:54:26.035795 [info]: Sec-Fetch-Dest: document
+2025-12-15 20:54:26.035796 [info]: oop!unknow header: Sec-Fetch-Dest: document
+2025-12-15 20:54:26.035797 [info]: Accept-Encoding: gzip, deflate, br, zstd
+2025-12-15 20:54:26.035798 [info]: oop!unknow header: Accept-Encoding: gzip, deflate, br, zstd
+2025-12-15 20:54:26.035799 [info]: Accept-Language: zh-CN,zh;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6
+2025-12-15 20:54:26.035800 [info]: oop!unknow header: Accept-Language: zh-CN,zh;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6
+2025-12-15 20:54:26.035801 [info]: 
+2025-12-15 20:54:26.035826 [info]: request:HTTP/1.1 200 OK
+
+2025-12-15 20:54:26.035828 [info]: request:HTTP/1.1 200 OK
+Content-Length:586
+
+2025-12-15 20:54:26.035829 [info]: request:HTTP/1.1 200 OK
+Content-Length:586
+Connection:Keep-alive
+
+2025-12-15 20:54:26.035830 [info]: request:HTTP/1.1 200 OK
+Content-Length:586
+Connection:Keep-alive
+
+
+2025-12-15 20:54:26.035903 [info]: sent data to the client(127.0.0.1)
+2025-12-15 20:54:26.035943 [info]: adjust timer once
+2025-12-15 20:54:26.927131 [info]: timer tick
+2025-12-15 20:54:28.658835 [debug]: LT read 879 bytes, total 879
+2025-12-15 20:54:28.658893 [info]: deal with the client(127.0.0.1)
+2025-12-15 20:54:28.658912 [info]: adjust timer once
+2025-12-15 20:54:28.659139 [info]: POST /1 HTTP/1.1
+2025-12-15 20:54:28.659167 [info]: Host: localhost:9006
+2025-12-15 20:54:28.659171 [info]: Connection: keep-alive
+2025-12-15 20:54:28.659172 [info]: Content-Length: 0
+2025-12-15 20:54:28.659194 [info]: Cache-Control: max-age=0
+2025-12-15 20:54:28.659196 [info]: oop!unknow header: Cache-Control: max-age=0
+2025-12-15 20:54:28.659198 [info]: sec-ch-ua: "Microsoft Edge";v="143", "Chromium";v="143", "Not A(Brand";v="24"
+2025-12-15 20:54:28.659200 [info]: oop!unknow header: sec-ch-ua: "Microsoft Edge";v="143", "Chromium";v="143", "Not A(Brand";v="24"
+2025-12-15 20:54:28.659201 [info]: sec-ch-ua-mobile: ?0
+2025-12-15 20:54:28.659203 [info]: oop!unknow header: sec-ch-ua-mobile: ?0
+2025-12-15 20:54:28.659204 [info]: sec-ch-ua-platform: "Windows"
+2025-12-15 20:54:28.659206 [info]: oop!unknow header: sec-ch-ua-platform: "Windows"
+2025-12-15 20:54:28.659207 [info]: Origin: http://localhost:9006
+2025-12-15 20:54:28.659208 [info]: oop!unknow header: Origin: http://localhost:9006
+2025-12-15 20:54:28.659210 [info]: Content-Type: application/x-www-form-urlencoded
+2025-12-15 20:54:28.659211 [info]: oop!unknow header: Content-Type: application/x-www-form-urlencoded
+2025-12-15 20:54:28.659212 [info]: Upgrade-Insecure-Requests: 1
+2025-12-15 20:54:28.659214 [info]: oop!unknow header: Upgrade-Insecure-Requests: 1
+2025-12-15 20:54:28.659215 [info]: User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0
+2025-12-15 20:54:28.659216 [info]: oop!unknow header: User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0
+2025-12-15 20:54:28.659218 [info]: Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7
+2025-12-15 20:54:28.659219 [info]: oop!unknow header: Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7
+2025-12-15 20:54:28.659220 [info]: Sec-Fetch-Site: same-origin
+2025-12-15 20:54:28.659221 [info]: oop!unknow header: Sec-Fetch-Site: same-origin
+2025-12-15 20:54:28.659222 [info]: Sec-Fetch-Mode: navigate
+2025-12-15 20:54:28.659224 [info]: oop!unknow header: Sec-Fetch-Mode: navigate
+2025-12-15 20:54:28.659225 [info]: Sec-Fetch-User: ?1
+2025-12-15 20:54:28.659226 [info]: oop!unknow header: Sec-Fetch-User: ?1
+2025-12-15 20:54:28.659227 [info]: Sec-Fetch-Dest: document
+2025-12-15 20:54:28.659229 [info]: oop!unknow header: Sec-Fetch-Dest: document
+2025-12-15 20:54:28.659230 [info]: Referer: http://localhost:9006/
+2025-12-15 20:54:28.659231 [info]: oop!unknow header: Referer: http://localhost:9006/
+2025-12-15 20:54:28.659232 [info]: Accept-Encoding: gzip, deflate, br, zstd
+2025-12-15 20:54:28.659233 [info]: oop!unknow header: Accept-Encoding: gzip, deflate, br, zstd
+2025-12-15 20:54:28.659234 [info]: Accept-Language: zh-CN,zh;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6
+2025-12-15 20:54:28.659236 [info]: oop!unknow header: Accept-Language: zh-CN,zh;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6
+2025-12-15 20:54:28.659237 [info]: 
+2025-12-15 20:54:28.659254 [info]: request:HTTP/1.1 200 OK
+
+2025-12-15 20:54:28.659255 [info]: request:HTTP/1.1 200 OK
+Content-Length:725
+
+2025-12-15 20:54:28.659257 [info]: request:HTTP/1.1 200 OK
+Content-Length:725
+Connection:Keep-alive
+
+2025-12-15 20:54:28.659258 [info]: request:HTTP/1.1 200 OK
+Content-Length:725
+Connection:Keep-alive
+
+
+2025-12-15 20:54:28.659348 [info]: sent data to the client(127.0.0.1)
+2025-12-15 20:54:28.659371 [info]: adjust timer once
+2025-12-15 20:54:31.927553 [info]: timer tick
+2025-12-15 20:54:35.407618 [debug]: LT read 918 bytes, total 918
+2025-12-15 20:54:35.407673 [info]: deal with the client(127.0.0.1)
+2025-12-15 20:54:35.407692 [info]: adjust timer once
+2025-12-15 20:54:35.407880 [info]: POST /2CGISQL.cgi HTTP/1.1
+2025-12-15 20:54:35.407909 [info]: Host: localhost:9006
+2025-12-15 20:54:35.407912 [info]: Connection: keep-alive
+2025-12-15 20:54:35.407921 [info]: Content-Length: 27
+2025-12-15 20:54:35.407922 [info]: Cache-Control: max-age=0
+2025-12-15 20:54:35.407924 [info]: oop!unknow header: Cache-Control: max-age=0
+2025-12-15 20:54:35.407925 [info]: sec-ch-ua: "Microsoft Edge";v="143", "Chromium";v="143", "Not A(Brand";v="24"
+2025-12-15 20:54:35.407927 [info]: oop!unknow header: sec-ch-ua: "Microsoft Edge";v="143", "Chromium";v="143", "Not A(Brand";v="24"
+2025-12-15 20:54:35.407928 [info]: sec-ch-ua-mobile: ?0
+2025-12-15 20:54:35.407930 [info]: oop!unknow header: sec-ch-ua-mobile: ?0
+2025-12-15 20:54:35.407931 [info]: sec-ch-ua-platform: "Windows"
+2025-12-15 20:54:35.407932 [info]: oop!unknow header: sec-ch-ua-platform: "Windows"
+2025-12-15 20:54:35.407933 [info]: Origin: http://localhost:9006
+2025-12-15 20:54:35.407934 [info]: oop!unknow header: Origin: http://localhost:9006
+2025-12-15 20:54:35.407936 [info]: Content-Type: application/x-www-form-urlencoded
+2025-12-15 20:54:35.407937 [info]: oop!unknow header: Content-Type: application/x-www-form-urlencoded
+2025-12-15 20:54:35.407938 [info]: Upgrade-Insecure-Requests: 1
+2025-12-15 20:54:35.407939 [info]: oop!unknow header: Upgrade-Insecure-Requests: 1
+2025-12-15 20:54:35.407941 [info]: User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0
+2025-12-15 20:54:35.407942 [info]: oop!unknow header: User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0
+2025-12-15 20:54:35.407943 [info]: Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7
+2025-12-15 20:54:35.407945 [info]: oop!unknow header: Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7
+2025-12-15 20:54:35.407946 [info]: Sec-Fetch-Site: same-origin
+2025-12-15 20:54:35.407947 [info]: oop!unknow header: Sec-Fetch-Site: same-origin
+2025-12-15 20:54:35.407948 [info]: Sec-Fetch-Mode: navigate
+2025-12-15 20:54:35.407949 [info]: oop!unknow header: Sec-Fetch-Mode: navigate
+2025-12-15 20:54:35.407950 [info]: Sec-Fetch-User: ?1
+2025-12-15 20:54:35.407952 [info]: oop!unknow header: Sec-Fetch-User: ?1
+2025-12-15 20:54:35.407953 [info]: Sec-Fetch-Dest: document
+2025-12-15 20:54:35.407954 [info]: oop!unknow header: Sec-Fetch-Dest: document
+2025-12-15 20:54:35.407955 [info]: Referer: http://localhost:9006/1
+2025-12-15 20:54:35.407956 [info]: oop!unknow header: Referer: http://localhost:9006/1
+2025-12-15 20:54:35.407958 [info]: Accept-Encoding: gzip, deflate, br, zstd
+2025-12-15 20:54:35.407959 [info]: oop!unknow header: Accept-Encoding: gzip, deflate, br, zstd
+2025-12-15 20:54:35.407960 [info]: Accept-Language: zh-CN,zh;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6
+2025-12-15 20:54:35.407961 [info]: oop!unknow header: Accept-Language: zh-CN,zh;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6
+2025-12-15 20:54:35.407962 [info]: 
+2025-12-15 20:54:35.407964 [info]: user=name1&password=passwd1
+2025-12-15 20:54:35.407998 [info]: request:HTTP/1.1 200 OK
+
+2025-12-15 20:54:35.408000 [info]: request:HTTP/1.1 200 OK
+Content-Length:723
+
+2025-12-15 20:54:35.408001 [info]: request:HTTP/1.1 200 OK
+Content-Length:723
+Connection:Keep-alive
+
+2025-12-15 20:54:35.408002 [info]: request:HTTP/1.1 200 OK
+Content-Length:723
+Connection:Keep-alive
+
+
+2025-12-15 20:54:35.408401 [info]: sent data to the client(127.0.0.1)
+2025-12-15 20:54:35.408427 [info]: adjust timer once
+2025-12-15 20:54:36.927595 [info]: timer tick
+2025-12-15 20:54:37.153016 [debug]: LT read 890 bytes, total 890
+2025-12-15 20:54:37.153076 [info]: deal with the client(127.0.0.1)
+2025-12-15 20:54:37.153097 [info]: adjust timer once
+2025-12-15 20:54:37.153295 [info]: POST /5 HTTP/1.1
+2025-12-15 20:54:37.153318 [info]: Host: localhost:9006
+2025-12-15 20:54:37.153322 [info]: Connection: keep-alive
+2025-12-15 20:54:37.153323 [info]: Content-Length: 0
+2025-12-15 20:54:37.153332 [info]: Cache-Control: max-age=0
+2025-12-15 20:54:37.153333 [info]: oop!unknow header: Cache-Control: max-age=0
+2025-12-15 20:54:37.153335 [info]: sec-ch-ua: "Microsoft Edge";v="143", "Chromium";v="143", "Not A(Brand";v="24"
+2025-12-15 20:54:37.153336 [info]: oop!unknow header: sec-ch-ua: "Microsoft Edge";v="143", "Chromium";v="143", "Not A(Brand";v="24"
+2025-12-15 20:54:37.153337 [info]: sec-ch-ua-mobile: ?0
+2025-12-15 20:54:37.153339 [info]: oop!unknow header: sec-ch-ua-mobile: ?0
+2025-12-15 20:54:37.153340 [info]: sec-ch-ua-platform: "Windows"
+2025-12-15 20:54:37.153341 [info]: oop!unknow header: sec-ch-ua-platform: "Windows"
+2025-12-15 20:54:37.153342 [info]: Origin: http://localhost:9006
+2025-12-15 20:54:37.153344 [info]: oop!unknow header: Origin: http://localhost:9006
+2025-12-15 20:54:37.153345 [info]: Content-Type: application/x-www-form-urlencoded
+2025-12-15 20:54:37.153346 [info]: oop!unknow header: Content-Type: application/x-www-form-urlencoded
+2025-12-15 20:54:37.153348 [info]: Upgrade-Insecure-Requests: 1
+2025-12-15 20:54:37.153349 [info]: oop!unknow header: Upgrade-Insecure-Requests: 1
+2025-12-15 20:54:37.153350 [info]: User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0
+2025-12-15 20:54:37.153351 [info]: oop!unknow header: User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0
+2025-12-15 20:54:37.153353 [info]: Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7
+2025-12-15 20:54:37.153354 [info]: oop!unknow header: Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7
+2025-12-15 20:54:37.153355 [info]: Sec-Fetch-Site: same-origin
+2025-12-15 20:54:37.153356 [info]: oop!unknow header: Sec-Fetch-Site: same-origin
+2025-12-15 20:54:37.153358 [info]: Sec-Fetch-Mode: navigate
+2025-12-15 20:54:37.153359 [info]: oop!unknow header: Sec-Fetch-Mode: navigate
+2025-12-15 20:54:37.153360 [info]: Sec-Fetch-User: ?1
+2025-12-15 20:54:37.153361 [info]: oop!unknow header: Sec-Fetch-User: ?1
+2025-12-15 20:54:37.153362 [info]: Sec-Fetch-Dest: document
+2025-12-15 20:54:37.153363 [info]: oop!unknow header: Sec-Fetch-Dest: document
+2025-12-15 20:54:37.153365 [info]: Referer: http://localhost:9006/2CGISQL.cgi
+2025-12-15 20:54:37.153366 [info]: oop!unknow header: Referer: http://localhost:9006/2CGISQL.cgi
+2025-12-15 20:54:37.153367 [info]: Accept-Encoding: gzip, deflate, br, zstd
+2025-12-15 20:54:37.153369 [info]: oop!unknow header: Accept-Encoding: gzip, deflate, br, zstd
+2025-12-15 20:54:37.153370 [info]: Accept-Language: zh-CN,zh;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6
+2025-12-15 20:54:37.153371 [info]: oop!unknow header: Accept-Language: zh-CN,zh;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6
+2025-12-15 20:54:37.153372 [info]: 
+2025-12-15 20:54:37.153399 [info]: request:HTTP/1.1 200 OK
+
+2025-12-15 20:54:37.153401 [info]: request:HTTP/1.1 200 OK
+Content-Length:360
+
+2025-12-15 20:54:37.153402 [info]: request:HTTP/1.1 200 OK
+Content-Length:360
+Connection:Keep-alive
+
+2025-12-15 20:54:37.153403 [info]: request:HTTP/1.1 200 OK
+Content-Length:360
+Connection:Keep-alive
+
+
+2025-12-15 20:54:37.153766 [info]: sent data to the client(127.0.0.1)
+2025-12-15 20:54:37.153795 [info]: adjust timer once
+2025-12-15 20:54:37.170317 [debug]: LT read 635 bytes, total 635
+2025-12-15 20:54:37.170368 [info]: deal with the client(127.0.0.1)
+2025-12-15 20:54:37.170389 [info]: adjust timer once
+2025-12-15 20:54:37.170547 [info]: GET /xxx.jpg HTTP/1.1
+2025-12-15 20:54:37.170585 [info]: Host: localhost:9006
+2025-12-15 20:54:37.170589 [info]: Connection: keep-alive
+2025-12-15 20:54:37.170591 [info]: sec-ch-ua-platform: "Windows"
+2025-12-15 20:54:37.170593 [info]: oop!unknow header: sec-ch-ua-platform: "Windows"
+2025-12-15 20:54:37.170594 [info]: User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0
+2025-12-15 20:54:37.170602 [info]: oop!unknow header: User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0
+2025-12-15 20:54:37.170604 [info]: sec-ch-ua: "Microsoft Edge";v="143", "Chromium";v="143", "Not A(Brand";v="24"
+2025-12-15 20:54:37.170605 [info]: oop!unknow header: sec-ch-ua: "Microsoft Edge";v="143", "Chromium";v="143", "Not A(Brand";v="24"
+2025-12-15 20:54:37.170606 [info]: sec-ch-ua-mobile: ?0
+2025-12-15 20:54:37.170608 [info]: oop!unknow header: sec-ch-ua-mobile: ?0
+2025-12-15 20:54:37.170609 [info]: Accept: image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8
+2025-12-15 20:54:37.170610 [info]: oop!unknow header: Accept: image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8
+2025-12-15 20:54:37.170612 [info]: Sec-Fetch-Site: same-origin
+2025-12-15 20:54:37.170613 [info]: oop!unknow header: Sec-Fetch-Site: same-origin
+2025-12-15 20:54:37.170614 [info]: Sec-Fetch-Mode: no-cors
+2025-12-15 20:54:37.170615 [info]: oop!unknow header: Sec-Fetch-Mode: no-cors
+2025-12-15 20:54:37.170616 [info]: Sec-Fetch-Dest: image
+2025-12-15 20:54:37.170617 [info]: oop!unknow header: Sec-Fetch-Dest: image
+2025-12-15 20:54:37.170618 [info]: Referer: http://localhost:9006/5
+2025-12-15 20:54:37.170620 [info]: oop!unknow header: Referer: http://localhost:9006/5
+2025-12-15 20:54:37.170621 [info]: Accept-Encoding: gzip, deflate, br, zstd
+2025-12-15 20:54:37.170622 [info]: oop!unknow header: Accept-Encoding: gzip, deflate, br, zstd
+2025-12-15 20:54:37.170623 [info]: Accept-Language: zh-CN,zh;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6
+2025-12-15 20:54:37.170625 [info]: oop!unknow header: Accept-Language: zh-CN,zh;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6
+2025-12-15 20:54:37.170626 [info]: 
+2025-12-15 20:54:37.171123 [info]: request:HTTP/1.1 200 OK
+
+2025-12-15 20:54:37.171145 [info]: request:HTTP/1.1 200 OK
+Content-Length:6007312
+
+2025-12-15 20:54:37.171149 [info]: request:HTTP/1.1 200 OK
+Content-Length:6007312
+Connection:Keep-alive
+
+2025-12-15 20:54:37.171150 [info]: request:HTTP/1.1 200 OK
+Content-Length:6007312
+Connection:Keep-alive
+
+
+2025-12-15 20:54:37.182185 [info]: sent data to the client(127.0.0.1)
+2025-12-15 20:54:37.182230 [info]: adjust timer once
+2025-12-15 20:54:41.927795 [info]: timer tick
